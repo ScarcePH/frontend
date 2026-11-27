@@ -16,9 +16,14 @@ export type VariationParams = {
 export type UpdateOrderParams = {
   order_id:number
   status:string
-  received_payment:number
-  cancel_reason:string,
-  release:string|''
+  received_payment?:number
+  cancel_reason?:string,
+  release?:string|''
+}
+
+export type UpdateReceivedPaymentParams = {
+  order_id: number
+  received_amount: number
 }
 
 export type AddShipmentParams = {

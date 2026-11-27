@@ -1,6 +1,6 @@
 import { toast } from "sonner";
 import api from "./setup";
-import type { AddShipmentParams, UpdateOrderParams, VariationParams } from "@/features/admin/types/api";
+import type { AddShipmentParams, UpdateOrderParams, UpdateReceivedPaymentParams, VariationParams } from "@/features/admin/types/api";
 import type { CustomerObj } from "@/features/admin/types/customer";
 import type { ProductCategory } from "@/types/category";
 import type {
@@ -50,6 +50,11 @@ async function UpdateOrder(payload:UpdateOrderParams){
     } catch (error) {
         throw error;
     }
+}
+
+async function UpdateReceivedPayment(payload: UpdateReceivedPaymentParams) {
+    const response = await api.post('/orders/update-payment', payload)
+    return response.data
 }
 
 async function GetAllInventory(){
@@ -322,6 +327,7 @@ export {
     LoginAPI, 
     CheckToken,
     UpdateOrder, 
+    UpdateReceivedPayment,
     GetAllInventory, 
     CreatePair,
     CreateVariation,

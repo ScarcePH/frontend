@@ -37,7 +37,7 @@ export type OrderObj = {
     status:string
     customer:CustomerObj
 
-    payment: PaymentObj 
+    payment: PaymentObj | null
     shipment:ShipmentObj | undefined,
     items:[],
     total_price:number

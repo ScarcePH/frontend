@@ -59,6 +59,12 @@ export default function OrderPage() {
                         <TabsTrigger value="confirmed" className="text-xs md:text-md">
                             Confirmed
                         </TabsTrigger>
+                        <TabsTrigger value="to_ship" className="text-xs md:text-md">
+                            To ship
+                        </TabsTrigger>
+                        <TabsTrigger value="shipped" className="text-xs md:text-md">
+                            Shipped
+                        </TabsTrigger>
                         <TabsTrigger value="completed" className="text-xs md:text-md">
                             Completed
                         </TabsTrigger>
