@@ -11,3 +11,8 @@ export interface MessengerCustomerObj {
     name:string,
   
 }
+
+export interface MessengerCustomerPage {
+    customers: MessengerCustomerObj[],
+    next_cursor: string | null
+}

@@ -37,8 +37,7 @@ export default function ExistingCustomer({setCustomerData, next}:Props){
           <SelectTrigger className="text-xs w-full"> 
               <SelectValue placeholder="Marion rosete" /> 
           </SelectTrigger> 
-          <SelectContent className="text-xs"> 
-
+          <SelectContent className="text-xs">
               {isLoading?
                   <SelectItem value="loading" disabled>Loading...</SelectItem> 
                   :

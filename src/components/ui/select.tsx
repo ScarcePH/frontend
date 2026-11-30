@@ -62,8 +62,11 @@ function SelectContent({
   children,
   position = "item-aligned",
   align = "center",
+  onViewportScroll,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.Content>) {
+}: React.ComponentProps<typeof SelectPrimitive.Content> & {
+  onViewportScroll?: React.UIEventHandler<HTMLDivElement>
+}) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
@@ -80,6 +83,7 @@ function SelectContent({
             "data-[position=popper]:h-[var(--radix-select-trigger-height)] data-[position=popper]:w-full data-[position=popper]:min-w-[var(--radix-select-trigger-width)]",
             position === "popper" && ""
           )}
+          onScroll={onViewportScroll}
         >
           {children}
         </SelectPrimitive.Viewport>
