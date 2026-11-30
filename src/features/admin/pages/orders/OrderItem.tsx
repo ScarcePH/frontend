@@ -7,7 +7,7 @@ import { ShipmentDailog } from "./ShipmentDailog";
 import { EditReceivedPayment } from "./EditReceivedPayment";
 
 
-export function OrderItem ({status, item, data}:OrderProps){    
+export function OrderItem ({item, data}:OrderProps){    
 
     
     return(
