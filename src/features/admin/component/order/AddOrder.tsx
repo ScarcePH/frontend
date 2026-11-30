@@ -20,8 +20,9 @@ export default function AddOrder () {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="outline" size="icon-xs">
-          <CirclePlusIcon/>
+        <Button variant="outline" size="sm" className="min-h-11 shrink-0 gap-2 px-3 sm:min-h-9">
+          <CirclePlusIcon aria-hidden="true"/>
+          <span>Add order</span>
         </Button>
       </DialogTrigger>
 
@@ -80,7 +81,6 @@ export default function AddOrder () {
     </Dialog>
   )
 }
-
 
 
 

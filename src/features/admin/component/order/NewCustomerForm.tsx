@@ -1,9 +1,9 @@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query"
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { CreateCustomer, GetMessengerCustomer } from "@/api";
 import type { CustomerObj, MessengerCustomerObj } from "@/features/admin/types/customer";
-import { useState } from "react";
+import { useState, type UIEvent } from "react";
 import {
   Select,
   SelectContent,
@@ -40,36 +40,61 @@ export default function NewCustomer ({setStep,setCustomerData}:Props) {
 
     const submit = () => {
         addCustomerMutation.mutate(customer)
-        addCustomerMutation.isPending
     }
 
     const {
-        data:msgrCust,
-        isLoading:loadingMsgrCust
-    } = useQuery<MessengerCustomerObj[]>({
+        data,
+        isLoading:loadingMsgrCust,
+        isFetchingNextPage,
+        hasNextPage,
+        fetchNextPage,
+    } = useInfiniteQuery({
         queryKey: ["get-messenger-customers"],
-        queryFn:GetMessengerCustomer
+        queryFn: ({ pageParam }) => GetMessengerCustomer(pageParam),
+        initialPageParam: "",
+        getNextPageParam: (lastPage) => lastPage.next_cursor ?? undefined
     });
+
+    const messengerCustomers: MessengerCustomerObj[] =
+        data?.pages.flatMap((page) => page.customers) ?? []
+
+    const handleMessengerCustomerScroll = (event: UIEvent<HTMLDivElement>) => {
+        const element = event.currentTarget
+        const isNearBottom =
+            element.scrollTop + element.clientHeight >= element.scrollHeight - 16
+
+        if (isNearBottom && hasNextPage && !isFetchingNextPage) {
+            void fetchNextPage()
+        }
+    }
 
   
     return (
         <div className="space-y-2 p-2 w-3/4 w-full">
             <Select 
-                onValueChange={(v)=>setCustomer({...customer, sender_id:v, name:msgrCust?.find((cust)=>cust.id === v)?.name || customer.name})} 
+                onValueChange={(v)=>setCustomer({...customer, sender_id:v, name:messengerCustomers.find((cust)=>cust.id === v)?.name || customer.name})} 
                 value={customer.sender_id}
                 disabled={loadingMsgrCust}
             >
                 <SelectTrigger className="w-full">
                     <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent onViewportScroll={handleMessengerCustomerScroll}>
                     <SelectGroup>
                     <SelectLabel>Messenger Customers</SelectLabel>
-                    {msgrCust?.map((customer) => (
+                    {messengerCustomers.map((customer) => (
                         <SelectItem key={customer.id} value={customer.id}>
                         {customer.name}
                         </SelectItem>
                     ))}
+                    {messengerCustomers.length === 0 && !loadingMsgrCust && (
+                        <SelectItem value="empty" disabled>No Messenger customers found</SelectItem>
+                    )}
+                    {isFetchingNextPage && (
+                        <SelectItem value="loading-next-page" disabled>
+                            Loading more customers...
+                        </SelectItem>
+                    )}
                     </SelectGroup>
                 </SelectContent>
             </Select>

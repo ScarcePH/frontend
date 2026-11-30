@@ -7,55 +7,60 @@ import { ShipmentDailog } from "./ShipmentDailog";
 import { EditReceivedPayment } from "./EditReceivedPayment";
 
 
-export function OrderItem ({item, data}:OrderProps){    
+export function OrderItem ({item, data}:OrderProps){
 
     
     return(
-        <Card className="p-4 h-auto text-xs md:text-sm max-w-sm md:max-w-md">
-            <div className="flex justify-between">
+        <Card className="h-auto w-full min-w-0 gap-3 p-3 text-sm sm:p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
                     <Badge>
                         ORDER #{data.id}
                     </Badge>
-                <p className="text-xs">{new Date(data.created_at).toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">{new Date(data.created_at).toLocaleString()}</p>
             </div>
-            <div className="flex">
-                <div className="w-1/2 flex justify-center">
-                    <div className="w-1/2 h-1/2">
-                        <img
-                            src={item.inventory.image}
-                                className="w-full rounded-sm object-fit"
-                        />
-                    </div>
+            <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+                <div className="size-20 shrink-0 overflow-hidden rounded-md bg-muted sm:size-28">
+                    <img
+                        src={item.inventory.image}
+                        alt={item.inventory.name}
+                        className="h-full w-full object-contain"
+                    />
                 </div>
-                <div className="w-1/2 text-right">
+                <div className="min-w-0 flex-1 space-y-1 text-left sm:text-right">
                     <Popover>
                         <PopoverTrigger asChild>
-                            <p className="font-bold underline cursor-pointer">
-                                Payment info  
-                                {data.payment?.payment_method?"-"+data.payment?.payment_method?.toLocaleUpperCase():""}
-                            </p>
+                            <button
+                                type="button"
+                                className="min-h-11 max-w-full break-words text-left font-semibold underline underline-offset-2 sm:text-right"
+                            >
+                                Payment info{data.payment?.payment_method ? ` - ${data.payment.payment_method.toLocaleUpperCase()}` : ""}
+                            </button>
                         </PopoverTrigger>
-                        <PopoverContent>
+                        <PopoverContent className="max-w-[calc(100vw-2rem)]">
                             <img
                                 src={data?.payment?.payment_ss}
+                                alt="Payment receipt"
+                                className="max-h-[70vh] max-w-full object-contain"
                             />
                         </PopoverContent>
                     </Popover>
-                    <p>
+                    <p className="break-words">
                         Received: ₱{Number(data.payment?.received_amount ?? 0).toLocaleString()}
                     </p>
-                    <p>
+                    <p className="break-words">
                         Balance: ₱{Math.abs(Number(data?.payment?.to_settle ?? data.total_price)).toLocaleString()}
                     </p>
                     {data?.shipment?.tracking && (
-                      <p>
+                      <p className="break-words">
                         Tracking:
-                        <span className="underline cursor-pointer ml-1" onClick={()=>
-                            window.open("https://parcelsapp.com/en/tracking/"+data?.shipment?.tracking, 
-                                'popupName', 'width=600,height=600,resizable=yes,scrollbars=yes,status=yes')
-                        }>
+                        <a
+                            className="ml-1 inline-flex min-h-11 max-w-full items-center break-all underline underline-offset-2"
+                            href={`https://parcelsapp.com/en/tracking/${data.shipment.tracking}`}
+                            target="_blank"
+                            rel="noreferrer"
+                        >
                             {data?.shipment?.tracking}
-                        </span>
+                        </a>
                       </p>
                     )}
                     <ShipmentDailog order_id={data.id} shipment={data?.shipment} />
@@ -68,9 +73,9 @@ export function OrderItem ({item, data}:OrderProps){
                     
                 </div>
             </div>
-            <div className="flex">
-                <div className="w-1/2">
-                    <p>
+            <div className="grid min-w-0 grid-cols-1 gap-3 border-t pt-3 sm:grid-cols-2">
+                <div className="min-w-0 space-y-1">
+                    <p className="break-words font-medium">
                         {item.inventory.name}
                     </p>
                     <p>
@@ -80,7 +85,7 @@ export function OrderItem ({item, data}:OrderProps){
                         Price: ₱{Math.abs(data.total_price).toLocaleString()}
                     </p>         
                 </div>
-                <div className="w-1/2 text-right">
+                <div className="min-w-0 space-y-1 break-words sm:text-right">
                     {/* <p className="font-bold underline">
                         Shipping info
                     </p> */}
@@ -96,7 +101,7 @@ export function OrderItem ({item, data}:OrderProps){
                   
                 </div>
             </div>
-            <div className="flex justify-end gap-3">
+            <div className="flex flex-wrap justify-end gap-2 [&_button]:min-h-11 [&_button]:grow sm:[&_button]:grow-0">
                 <OrderButtons status={data.status} order_id={data.id}/>
             </div>
         </Card>

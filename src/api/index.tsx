@@ -1,7 +1,11 @@
 import { toast } from "sonner";
 import api from "./setup";
 import type { AddShipmentParams, UpdateOrderParams, UpdateReceivedPaymentParams, VariationParams } from "@/features/admin/types/api";
-import type { CustomerObj } from "@/features/admin/types/customer";
+import type {
+    CustomerObj,
+    MessengerCustomerObj,
+    MessengerCustomerPage,
+} from "@/features/admin/types/customer";
 import type { ProductCategory } from "@/types/category";
 import type {
     CreatePurchasePayload,
@@ -312,16 +316,50 @@ async function AddShipment(payload: AddShipmentParams){
     }
 }
 
-async function GetMessengerCustomer(){
+async function GetMessengerCustomer(after?: string): Promise<MessengerCustomerPage>{
     try {
-        const res = await api.get('customer/get-messenger-customer')
-        return res.data
+        const res = await api.get('customer/get-messenger-customer', {
+            params: after ? { after } : undefined
+        })
+        const response: unknown = res.data
+
+        if (Array.isArray(response)) {
+            return {
+                customers: response.flatMap((customer): MessengerCustomerObj[] =>
+                    isMessengerCustomer(customer) ? [customer] : []
+                ),
+                next_cursor: null
+            }
+        }
+
+        if (typeof response !== 'object' || response === null) {
+            throw new Error('Invalid Messenger customers response')
+        }
+
+        const page = response as Partial<MessengerCustomerPage>
+        if (!Array.isArray(page.customers)) {
+            throw new Error('Invalid Messenger customers response')
+        }
+
+        return {
+            customers: page.customers.flatMap((customer): MessengerCustomerObj[] =>
+                isMessengerCustomer(customer) ? [customer] : []
+            ),
+            next_cursor: typeof page.next_cursor === 'string' ? page.next_cursor : null
+        }
     } catch (error) {
         toast.error(
             error instanceof Error ? error.message : "Failed to get messenger customers"
         );
         throw error
     }
+}
+
+function isMessengerCustomer(value: unknown): value is MessengerCustomerObj {
+    if (typeof value !== 'object' || value === null) return false
+    const customer = value as Partial<MessengerCustomerObj>
+    return typeof customer.id === 'string' && customer.id.length > 0
+        && typeof customer.name === 'string'
 }
 export { 
     LoginAPI, 
