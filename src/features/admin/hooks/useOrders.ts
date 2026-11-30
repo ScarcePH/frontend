@@ -5,7 +5,7 @@ import { useState } from "react"
 
 export const  useOrders = (status:string, order_id:number) => {
     const queryClient = useQueryClient()
-    const [received_payment, setReceivedPayment] = useState(0)
+    const [received_payment, setReceivedPayment] = useState<number | undefined>(undefined)
     const [cancel_reason, setCancelReason] = useState('')
     const [orderStatus, setOrderStatus] = useState('')
     const [release, setRelease] = useState('');

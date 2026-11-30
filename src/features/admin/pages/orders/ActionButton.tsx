@@ -20,7 +20,41 @@ export function OrderButtons({ status, order_id }: { status: string, order_id:nu
         setRelease
     }=useOrders(status,order_id)
 
-   
+    const cancelOrderAction = (
+        <ConfirmationDialog
+            title="Cancel Order"
+            description="NOTE: We'll message the customer for this reason"
+            confirm={handleUpdateOrder}
+            input={
+                <>
+                    <Textarea
+                        className="mt-2 mb-2"
+                        placeholder="Failed to pickup/Deliver"
+                        onChange={(e)=>setCancelReason(e.target.value)}
+                        value={cancel_reason}
+                    />
+                    <Select onValueChange={(value)=>setRelease(value)}>
+                        <SelectTrigger className="text-xs">
+                            <SelectValue placeholder="onhand" className="text-xs w-full"/>
+                        </SelectTrigger>
+                        <SelectContent className="text-xs">
+                            {variationStatus.map((variationStatusValue)=>(
+                                <SelectItem value={variationStatusValue} key={variationStatusValue}>
+                                    {variationStatusValue}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </>
+            }
+            isLoading={false}
+        >
+            <Button size="sm" variant="outline" onClick={()=>setOrderStatus('cancelled')}>
+                Return to sender
+            </Button>
+        </ConfirmationDialog>
+    )
+
     switch (status) {
         case "pending":
             return (
@@ -69,36 +103,16 @@ export function OrderButtons({ status, order_id }: { status: string, order_id:nu
         case "confirmed":
             return (
             <>
+                {cancelOrderAction}
                 <ConfirmationDialog
-                    title="Cancel Order"
-                    description="NOTE: We'll message the customer for this reason"
+                    title="Move order to shipping queue"
+                    description="Mark this order as ready to ship."
                     confirm={handleUpdateOrder}
-                    input={
-                        <>
-                            <Textarea 
-                                className="mt-2 mb-2"
-                                placeholder="Failed to pickup/Deliver"
-                                onChange={(e)=>setCancelReason(e.target.value)} 
-                                value={cancel_reason}
-                            />
-                            <Select 
-                                onValueChange={(v)=> setRelease(v)}                             
-                            > 
-                                <SelectTrigger className="text-xs "> 
-                                    <SelectValue placeholder="onhand" className="text-xs w-full"/> 
-                                </SelectTrigger> 
-                                <SelectContent className="text-xs"> 
-                                    {variationStatus.map((status, key)=> 
-                                        <SelectItem value={status} key={key}>{status}</SelectItem> 
-                                    )} 
-                                </SelectContent> 
-                            </Select> 
-                        </>
-                    }
+                    input={<></>}
                     isLoading={false}
                 >
-                    <Button size={'sm'} variant="outline" onClick={()=>setOrderStatus('cancelled')}>
-                        Return to sender
+                    <Button size={'sm'} onClick={()=>setOrderStatus('to_ship')}>
+                        To ship
                     </Button>
                 </ConfirmationDialog>
                 <ConfirmationDialog
@@ -115,6 +129,40 @@ export function OrderButtons({ status, order_id }: { status: string, order_id:nu
             </>
             )
             break;
+        case "to_ship":
+            return (
+                <>
+                    {cancelOrderAction}
+                    <ConfirmationDialog
+                        title="Mark order as shipped"
+                        description="Confirm that this order has been handed to the carrier."
+                        confirm={handleUpdateOrder}
+                        input={<></>}
+                        isLoading={false}
+                    >
+                        <Button size="sm" onClick={()=>setOrderStatus('shipped')}>
+                            Mark as shipped
+                        </Button>
+                    </ConfirmationDialog>
+                </>
+            )
+        case "shipped":
+            return (
+                <>
+                    {cancelOrderAction}
+                    <ConfirmationDialog
+                        title="Complete order"
+                        description="Please confirm if the customer received the order and any COD/COP payment has been released."
+                        confirm={handleUpdateOrder}
+                        input={<></>}
+                        isLoading={false}
+                    >
+                        <Button size="sm" onClick={()=>setOrderStatus('completed')}>
+                            Mark as completed
+                        </Button>
+                    </ConfirmationDialog>
+                </>
+            )
         default:
             break;
     }

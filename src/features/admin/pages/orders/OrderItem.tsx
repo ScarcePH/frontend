@@ -4,6 +4,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import type { OrderProps } from "@/features/admin/types/Order";
 import { OrderButtons } from "./ActionButton";
 import { ShipmentDailog } from "./ShipmentDailog";
+import { EditReceivedPayment } from "./EditReceivedPayment";
 
 
 export function OrderItem ({status, item, data}:OrderProps){    
@@ -13,7 +14,7 @@ export function OrderItem ({status, item, data}:OrderProps){
         <Card className="p-4 h-auto text-xs md:text-sm max-w-sm md:max-w-md">
             <div className="flex justify-between">
                     <Badge>
-                        {status?.toLocaleUpperCase()} #{data.id}
+                        ORDER #{data.id}
                     </Badge>
                 <p className="text-xs">{new Date(data.created_at).toLocaleString()}</p>
             </div>
@@ -41,7 +42,10 @@ export function OrderItem ({status, item, data}:OrderProps){
                         </PopoverContent>
                     </Popover>
                     <p>
-                        Balance: ₱{Math.abs(data?.payment?.to_settle).toLocaleString()||"PAID"}
+                        Received: ₱{Number(data.payment?.received_amount ?? 0).toLocaleString()}
+                    </p>
+                    <p>
+                        Balance: ₱{Math.abs(Number(data?.payment?.to_settle ?? data.total_price)).toLocaleString()}
                     </p>
                     {data?.shipment?.tracking && (
                       <p>
@@ -55,6 +59,10 @@ export function OrderItem ({status, item, data}:OrderProps){
                       </p>
                     )}
                     <ShipmentDailog order_id={data.id} shipment={data?.shipment} />
+                    <EditReceivedPayment
+                        order_id={data.id}
+                        received_amount={data.payment?.received_amount ?? 0}
+                    />
                    
                        
                     
