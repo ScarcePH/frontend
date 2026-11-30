@@ -45,7 +45,7 @@ export type OrderObj = {
 }
 
 export type OrderProps = {
-    status:string
+
     item: {
         inventory:InventoryObj,
         variation:VariationObj,

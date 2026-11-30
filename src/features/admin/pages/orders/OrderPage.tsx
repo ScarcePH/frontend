@@ -45,7 +45,7 @@ export default function OrderPage() {
     });
    
 
-        console.log('data',data);
+
         
  
     return (
@@ -97,7 +97,7 @@ export default function OrderPage() {
                         data?.length?
                         data?.map((order: OrderObj) => (
                             order?.items?.map((item, key)=>
-                                <OrderItem key={key} item={item}  data={order} status={order.status}/>
+                                <OrderItem key={key} item={item}  data={order}/>
                             )
                             
                         ))
