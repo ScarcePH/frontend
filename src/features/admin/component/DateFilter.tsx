@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/popover"
 import { Calendar } from "@/components/ui/calendar"
 import type { PresetDdateFilter } from "@/features/admin/types/Order"
+import type { DateRange as CalendarDateRange } from "react-day-picker"
 
 
 
@@ -55,7 +56,7 @@ export default function DateFilter({
 
   React.useEffect(() => {
     onChange(range)
-  }, [range])
+  }, [onChange, range])
 
   function handlePresetChange(value: PresetDdateFilter) {
     setPreset(value)
@@ -66,12 +67,12 @@ export default function DateFilter({
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-nowrap sm:flex-none sm:gap-3">
       <Select
         value={preset}
         onValueChange={handlePresetChange}
       >
-        <SelectTrigger className="w-[180px] text-xs" >
+        <SelectTrigger className="min-h-11 w-full min-w-0 text-sm sm:min-h-9 sm:w-[180px] sm:text-xs">
           <SelectValue />
         </SelectTrigger>
         <SelectContent >
@@ -93,7 +94,7 @@ export default function DateFilter({
         </SelectContent>
       </Select>
 
-      <span className="text-xs text-muted-foreground">
+      <span className="hidden text-xs text-muted-foreground sm:inline">
         {format(range.from, "MMM dd")} –{" "}
         {format(range.to, "MMM dd")}
       </span>
@@ -104,6 +105,7 @@ export default function DateFilter({
             <Button
               variant="outline"
               size="sm"
+              className="min-h-11 sm:min-h-8"
             >
               Pick dates
             </Button>
@@ -116,10 +118,10 @@ export default function DateFilter({
             <Calendar
               mode="range"
               selected={range}
-              onSelect={(val: any) => {
+              onSelect={(val: CalendarDateRange | undefined) => {
                 if (!val?.from || !val?.to)
                   return
-                setRange(val)
+                setRange({ from: val.from, to: val.to })
               }}
               numberOfMonths={2}
             />

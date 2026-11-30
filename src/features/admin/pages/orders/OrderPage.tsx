@@ -6,7 +6,7 @@ import { OrderItem } from "./OrderItem"
 import type { OrderObj, PresetDdateFilter } from "@/features/admin/types/Order"
 import DateFilter from "../../component/DateFilter"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useState } from "react"
+import { useCallback, useState } from "react"
 import { format } from "date-fns"
 import AddOrder from "../../component/order/AddOrder"
 
@@ -18,7 +18,13 @@ export default function OrderPage() {
     const rangeParam = params.get("range") as PresetDdateFilter ?? "this_week"
     const [range, setRange] = useState<{from: string, to: string }>({from: "",to: ""})
 
-    let navigate = useNavigate();
+    const navigate = useNavigate();
+    const handleDateChange = useCallback((val: { from: Date; to: Date }) => {
+        setRange({
+            from: format(val.from, "yyyy-MM-dd"),
+            to: format(val.to, "yyyy-MM-dd"),
+        })
+    }, [])
 
     const handleTabs = (e:string) => {
         navigate("/admin/orders?status="+e)
@@ -43,53 +49,50 @@ export default function OrderPage() {
         
  
     return (
-        <div className="p-5 h-full flex flex-col">
+        <div className="flex h-full min-h-0 flex-col p-3 sm:p-5">
             <Tabs 
                 value={status} 
                 onValueChange={handleTabs}
+                className="min-h-0 flex-1"
             >   
-                <div className="sticky top-0 z-10 backdrop-blur-lg space-y-3 mb-2">
-                    <TabsList>
-                        <TabsTrigger value="all" className="text-xs md:text-dm">
-                            All
-                        </TabsTrigger>
-                        <TabsTrigger value="pending"className="text-xs md:text-md" >
-                            Pending
-                        </TabsTrigger>
-                        <TabsTrigger value="confirmed" className="text-xs md:text-md">
-                            Confirmed
-                        </TabsTrigger>
-                        <TabsTrigger value="to_ship" className="text-xs md:text-md">
-                            To ship
-                        </TabsTrigger>
-                        <TabsTrigger value="shipped" className="text-xs md:text-md">
-                            Shipped
-                        </TabsTrigger>
-                        <TabsTrigger value="completed" className="text-xs md:text-md">
-                            Completed
-                        </TabsTrigger>
-                        <TabsTrigger value="cancelled"className="text-xs md:text-md">
-                            Cancelled
-                        </TabsTrigger>
-                        
-                    </TabsList>
-                    <div className="flex items-center space-x-2">
+                <div className="sticky top-0 z-10 -mx-3 mb-2 space-y-3 bg-background/95 px-3 py-2 backdrop-blur-lg sm:-mx-5 sm:px-5">
+                    <div className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:overflow-visible sm:px-0">
+                        <TabsList className="h-11 w-max min-w-max gap-1">
+                            <TabsTrigger value="all" className="min-h-10 px-3 text-xs sm:text-sm">
+                                All
+                            </TabsTrigger>
+                            <TabsTrigger value="pending" className="min-h-10 px-3 text-xs sm:text-sm">
+                                Pending
+                            </TabsTrigger>
+                            <TabsTrigger value="confirmed" className="min-h-10 px-3 text-xs sm:text-sm">
+                                Confirmed
+                            </TabsTrigger>
+                            <TabsTrigger value="to_ship" className="min-h-10 px-3 text-xs sm:text-sm">
+                                To ship
+                            </TabsTrigger>
+                            <TabsTrigger value="shipped" className="min-h-10 px-3 text-xs sm:text-sm">
+                                Shipped
+                            </TabsTrigger>
+                            <TabsTrigger value="completed" className="min-h-10 px-3 text-xs sm:text-sm">
+                                Completed
+                            </TabsTrigger>
+                            <TabsTrigger value="cancelled" className="min-h-10 px-3 text-xs sm:text-sm">
+                                Cancelled
+                            </TabsTrigger>
+                        </TabsList>
+                    </div>
+                    <div className="flex items-center gap-2">
                         <DateFilter
-                            onChange={(val) => {
-                                setRange({
-                                from: format(val.from, "yyyy-MM-dd"),
-                                to: format(val.to, "yyyy-MM-dd"),
-                                })
-                            }}
+                            onChange={handleDateChange}
                             defaultPreset={rangeParam}
                         />
                         <AddOrder/>
                     </div>
                 </div>
                 <TabsContent value={status}>
-                    <div className="grid md:grid-cols-3 grid-cols-1 gap-4 md:gap-6 h-full">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 md:gap-6">
                         {isLoading ? (
-                        <Skeleton className="h-[125px] w-[250px] rounded-xl" />
+                        <Skeleton className="h-[220px] w-full rounded-xl" />
                         ) : (
                         data?.length?
                         data?.map((order: OrderObj) => (
@@ -99,7 +102,7 @@ export default function OrderPage() {
                             
                         ))
                         :
-                        <p className="text-md text-center col-span-3">
+                        <p className="col-span-full py-8 text-center text-base text-muted-foreground">
                             No orders found.
                         </p>
 
