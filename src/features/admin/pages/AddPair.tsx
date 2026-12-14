@@ -49,6 +49,7 @@ export function AddPair() {
     mutationFn: createInventory,
       onSuccess: (res) => {
         queryClient.invalidateQueries({ queryKey: ["inventory"] })
+        queryClient.invalidateQueries({ queryKey: ["get-all-available-pairs"] })
         setInventory(res.data)
         setStep(2)
       }
