@@ -7,7 +7,7 @@ import {
   DeletePurchase,
   GetPurchases,
   UpdatePurchase,
-  GetAllInventory
+  GetAllAvailablePairs
 } from "@/api"
 import { Button } from "@/components/ui/button"
 import {
@@ -93,8 +93,8 @@ export default function Purchases() {
   })
 
   const inventoryQuery = useQuery<InventoryObj[]>({
-    queryKey: ["get-all-inventory"],
-    queryFn: GetAllInventory, 
+    queryKey: ["get-all-available-pairs"],
+    queryFn: GetAllAvailablePairs, 
     staleTime: 30 * 60_000,
   })
 
