@@ -201,6 +201,32 @@ async function CreatePurchase(payload: CreatePurchasePayload): Promise<{ message
     }
 }
 
+async function UpdatePurchase(id: number, payload: CreatePurchasePayload): Promise<{ message: string; purchase: Purchase }>{
+    try {
+        const response = await api.put(`/purchases/${id}`, payload)
+        toast.success(response.data.message ?? "Purchase record updated")
+        return response.data
+    } catch (error) {
+        toast.error(
+            error instanceof Error ? error.message : "Failed to update purchase record"
+        )
+        throw error
+    }
+}
+
+async function DeletePurchase(id: number): Promise<{ message: string }>{
+    try {
+        const response = await api.delete(`/purchases/${id}`)
+        toast.success(response.data.message ?? "Purchase record deleted")
+        return response.data
+    } catch (error) {
+        toast.error(
+            error instanceof Error ? error.message : "Failed to delete purchase record"
+        )
+        throw error
+    }
+}
+
 async function GetPurchases(params: PurchaseQuery = {}): Promise<{purchases: Purchase[]}>{
     try {
         const response = await api.get("/purchases", { params })
@@ -383,6 +409,8 @@ export {
     CostLineChart,
     GetPurchaseStatement,
     CreatePurchase,
+    UpdatePurchase,
+    DeletePurchase,
     GetPurchases,
     GetPurchase,
     GetIncomeStatement

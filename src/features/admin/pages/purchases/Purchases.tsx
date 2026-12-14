@@ -4,8 +4,10 @@ import { ChevronLeft, ChevronRight, Plus, Receipt } from "lucide-react"
 import { toast } from "sonner"
 import {
   CreatePurchase,
-  GetAllAvailablePairs,
+  DeletePurchase,
   GetPurchases,
+  UpdatePurchase,
+  GetAllInventory
 } from "@/api"
 import { Button } from "@/components/ui/button"
 import {
@@ -73,6 +75,7 @@ export default function Purchases() {
   const [page, setPage] = useState(0)
   const [createOpen, setCreateOpen] = useState(false)
   const [selectedPurchase, setSelectedPurchase] = useState<Purchase | null>(null)
+  const [editingPurchase, setEditingPurchase] = useState<Purchase | null>(null)
   const [startDate, setStartDate] = useState("")
   const [endDate, setEndDate] = useState("")
   const queryClient = useQueryClient()
@@ -90,8 +93,8 @@ export default function Purchases() {
   })
 
   const inventoryQuery = useQuery<InventoryObj[]>({
-    queryKey: ["get-all-available-pairs"],
-    queryFn: GetAllAvailablePairs, 
+    queryKey: ["get-all-inventory"],
+    queryFn: GetAllInventory, 
     staleTime: 30 * 60_000,
   })
 
@@ -100,6 +103,33 @@ export default function Purchases() {
     onSuccess: async () => {
       setCreateOpen(false)
       setPage(0)
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["purchase-records"] }),
+        queryClient.invalidateQueries({ queryKey: ["purchase-statement"] }),
+        queryClient.invalidateQueries({ queryKey: ["cc-statement"] }),
+      ])
+    },
+  })
+
+  const updatePurchase = useMutation({
+    mutationFn: ({ id, payload }: { id: number; payload: CreatePurchasePayload }) =>
+      UpdatePurchase(id, payload),
+    onSuccess: async ({ purchase }) => {
+      setEditingPurchase(null)
+      setSelectedPurchase(purchase)
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["purchase-records"] }),
+        queryClient.invalidateQueries({ queryKey: ["purchase-statement"] }),
+        queryClient.invalidateQueries({ queryKey: ["cc-statement"] }),
+      ])
+    },
+  })
+
+  const deletePurchase = useMutation({
+    mutationFn: DeletePurchase,
+    onSuccess: async () => {
+      setSelectedPurchase(null)
+      setEditingPurchase(null)
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["purchase-records"] }),
         queryClient.invalidateQueries({ queryKey: ["purchase-statement"] }),
@@ -279,13 +309,45 @@ export default function Purchases() {
       <Dialog
         open={selectedPurchase !== null}
         onOpenChange={(open) => {
-          if (!open) setSelectedPurchase(null)
+          if (!open) {
+            setSelectedPurchase(null)
+            setEditingPurchase(null)
+          }
         }}
       >
         <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-3xl">
-          {selectedPurchase && (
-            <PurchaseDetails purchase={selectedPurchase} />
-          )}
+          {editingPurchase ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>Edit purchase #{editingPurchase.id}</DialogTitle>
+                <DialogDescription>
+                  Update the supplier, date, fees, notes, or purchased items.
+                </DialogDescription>
+              </DialogHeader>
+              <PurchaseForm
+                initialPurchase={editingPurchase}
+                options={variationOptions}
+                inventoryLoading={inventoryQuery.isLoading}
+                inventoryError={inventoryQuery.isError}
+                isPending={updatePurchase.isPending}
+                onCancel={() => setEditingPurchase(null)}
+                onSubmit={(payload) =>
+                  updatePurchase.mutate({ id: editingPurchase.id, payload })
+                }
+              />
+            </>
+          ) : selectedPurchase ? (
+            <PurchaseDetails
+              purchase={selectedPurchase}
+              onEdit={() => setEditingPurchase(selectedPurchase)}
+              onDelete={() => {
+                if (window.confirm(`Delete purchase #${selectedPurchase.id}? This cannot be undone.`)) {
+                  deletePurchase.mutate(selectedPurchase.id)
+                }
+              }}
+              isDeleting={deletePurchase.isPending}
+            />
+          ) : null}
         </DialogContent>
       </Dialog>
     </div>
@@ -293,6 +355,7 @@ export default function Purchases() {
 }
 
 type PurchaseFormProps = {
+  initialPurchase?: Purchase
   options: VariationOption[]
   inventoryLoading: boolean
   inventoryError: boolean
@@ -302,6 +365,7 @@ type PurchaseFormProps = {
 }
 
 function PurchaseForm({
+  initialPurchase,
   options,
   inventoryLoading,
   inventoryError,
@@ -309,12 +373,26 @@ function PurchaseForm({
   onCancel,
   onSubmit,
 }: PurchaseFormProps) {
-  const [supplier, setSupplier] = useState("")
-  const [purchaseDate, setPurchaseDate] = useState(format(new Date(), "yyyy-MM-dd"))
-  const [shippingFees, setShippingFees] = useState("0")
-  const [otherFees, setOtherFees] = useState("0")
-  const [notes, setNotes] = useState("")
-  const [items, setItems] = useState<DraftItem[]>([newDraftItem()])
+  const [supplier, setSupplier] = useState(initialPurchase?.supplier ?? "")
+  const [purchaseDate, setPurchaseDate] = useState(
+    initialPurchase?.purchase_date ?? format(new Date(), "yyyy-MM-dd")
+  )
+  const [shippingFees, setShippingFees] = useState(
+    initialPurchase ? String(initialPurchase.shipping_fees) : "0"
+  )
+  const [otherFees, setOtherFees] = useState(
+    initialPurchase ? String(initialPurchase.other_fees) : "0"
+  )
+  const [notes, setNotes] = useState(initialPurchase?.notes ?? "")
+  const [items, setItems] = useState<DraftItem[]>(
+    initialPurchase
+      ? initialPurchase.items.map((item) => ({
+          variationId: item.variation_id ? String(item.variation_id) : "",
+          quantity: String(item.quantity),
+          unitCost: String(item.unit_cost),
+        }))
+      : [newDraftItem()]
+  )
 
   const updateItem = (index: number, patch: Partial<DraftItem>) => {
     setItems((current) =>
@@ -547,7 +625,11 @@ function PurchaseForm({
           type="submit"
           disabled={isPending || inventoryLoading || inventoryError || options.length === 0}
         >
-          {isPending ? "Saving..." : "Save purchase"}
+          {isPending
+            ? "Saving..."
+            : initialPurchase
+              ? "Update purchase"
+              : "Save purchase"}
         </Button>
       </DialogFooter>
     </form>
@@ -560,7 +642,17 @@ function parseMoney(value: string): number | null {
   return Number.isFinite(amount) && amount <= 9_999_999_999.99 ? amount : null
 }
 
-function PurchaseDetails({ purchase }: { purchase: Purchase }) {
+function PurchaseDetails({
+  purchase,
+  onEdit,
+  onDelete,
+  isDeleting,
+}: {
+  purchase: Purchase
+  onEdit: () => void
+  onDelete: () => void
+  isDeleting: boolean
+}) {
   return (
     <>
       <DialogHeader>
@@ -570,6 +662,20 @@ function PurchaseDetails({ purchase }: { purchase: Purchase }) {
           {purchase.supplier ? ` from ${purchase.supplier}` : ""}
         </DialogDescription>
       </DialogHeader>
+
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" size="sm" onClick={onEdit}>
+          Edit purchase
+        </Button>
+        <Button
+          variant="destructive"
+          size="sm"
+          onClick={onDelete}
+          disabled={isDeleting}
+        >
+          {isDeleting ? "Deleting..." : "Delete purchase"}
+        </Button>
+      </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-md border p-3">
